@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>智域 · 智能视觉指挥中心</title>
+  <link rel="stylesheet" href="./style.css?v=20261201-ui" />
+  <link rel="stylesheet" href="./workspace.css?v=20261201-ui" />
+  <link rel="stylesheet" href="./command-center.css?v=20261204-annotation" />
+  <link rel="stylesheet" href="./review-queue.css?v=20261202-media" />
+  <link rel="stylesheet" href="./operations.css?v=20261204-baseline" />
+  <link rel="stylesheet" href="./workstations.css?v=20261202-posts" />
+</head>
+<body>
+  <aside class="app-rail" aria-label="平台快捷入口"><a class="rail-logo" href="#" aria-label="智域首页" data-open-workspace="monitor">◈</a><div class="rail-line"></div><button type="button" data-open-workspace="monitor" title="实时监控" aria-label="实时监控">▦</button><button type="button" data-open-workspace="agent" title="Agent 事件" aria-label="Agent 事件">◇</button><button type="button" data-open-workspace="reid" title="跨镜追踪" aria-label="跨镜追踪">⌁</button><button type="button" data-open-workspace="evidence" title="回放取证" aria-label="回放取证">▷</button><button type="button" data-open-workspace="learning" title="样本迭代" aria-label="样本迭代">⟳</button><button type="button" data-open-workspace="operations" title="运行保障" aria-label="运行保障">◉</button><span class="rail-bottom">VISION<br>OPS</span></aside>
+  <div class="app-shell">
+  <header class="topbar">
+    <div class="brand"><span class="brand-symbol" aria-hidden="true">◈</span><div><h1>智域<span class="brand-divider">/</span>智能视觉指挥中心</h1><span class="subtitle">VISION INTELLIGENCE · OPERATIONS CENTER</span></div></div>
+    <div class="tools">
+      <span class="summary" id="summary">在线 0 / 0</span>
+      <span class="summary system-status" id="serverStatus" role="status">后端检查中</span>
+      <span class="summary system-status" id="agentStatus" role="status">Agent 检查中</span>
+      <span class="clock" id="clock">--:--:--</span>
+      <button class="alert-toggle" id="alertToggle" type="button">告警 0</button>
+    </div>
+  </header>
+  <nav class="workspace-nav" role="tablist" aria-label="工作区">
+    <button id="tab-monitor" role="tab" type="button" aria-selected="true" aria-controls="monitorView" data-workspace="monitor"><span class="nav-icon" aria-hidden="true">▦</span>实时监控<span class="nav-caption">视频与检测</span></button>
+    <button id="tab-agent" role="tab" type="button" aria-selected="false" aria-controls="agentView" data-workspace="agent" tabindex="-1"><span class="nav-icon" aria-hidden="true">◇</span>Agent 事件<span id="agentNavCount" class="nav-count" hidden>0</span><span class="nav-caption">研判与复核</span></button>
+    <button id="tab-reid" role="tab" type="button" aria-selected="false" aria-controls="reidView" data-workspace="reid" tabindex="-1"><span class="nav-icon" aria-hidden="true">⌁</span>跨镜追踪<span class="nav-caption">目标与轨迹</span></button>
+    <button id="tab-evidence" role="tab" type="button" aria-selected="false" aria-controls="evidenceView" data-workspace="evidence" tabindex="-1"><span class="nav-icon" aria-hidden="true">▷</span>回放取证<span class="nav-caption">证据与归档</span></button>
+    <button id="tab-learning" role="tab" type="button" aria-selected="false" aria-controls="learningView" data-workspace="learning" tabindex="-1"><span class="nav-icon" aria-hidden="true">⟳</span>样本迭代<span class="nav-caption">回流与标注</span></button>
+    <button id="tab-operations" role="tab" type="button" aria-selected="false" aria-controls="operationsView" data-workspace="operations" tabindex="-1"><span class="nav-icon" aria-hidden="true">◉</span>运行保障<span id="operationsBadge" class="nav-count" hidden></span></button>
+    <span class="nav-end"><i></i> 实时协作工作台</span>
+  </nav>
+  <section class="operations-metrics" aria-label="运行概况">
+    <article class="metric-card"><span class="metric-icon">▦</span><div><span class="metric-label">摄像头在线</span><div class="metric-value"><strong id="metricOnline">—</strong><span id="metricTotal">/ — 路</span></div><small id="metricCameraNote">等待视频源接入</small></div><span class="metric-index">01</span></article>
+    <article class="metric-card"><span class="metric-icon">◇</span><div><span class="metric-label">Agent 协作</span><div class="metric-value metric-word"><strong id="metricAgent">检查中</strong></div><small id="metricAgentNote">LangGraph · A2A · MCP</small></div><span class="metric-index">02</span></article>
+    <article class="metric-card metric-attention"><span class="metric-icon">!</span><div><span class="metric-label">待人工复核</span><div class="metric-value"><strong id="metricWaiting">—</strong><span>件</span></div><button type="button" id="metricWaitingScope" class="metric-review-link">查看全部待办 ↗</button></div><span class="metric-index">03</span></article>
+    <article class="metric-card"><span class="metric-icon">⌁</span><div><span class="metric-label">跨镜外观候选</span><div class="metric-value"><strong id="metricCross">—</strong><span>个</span></div><small id="metricCrossNote">等待匿名轨迹同步</small></div><span class="metric-index">04</span></article>
+  </section>
+
+  <div id="backendOffline" class="backend-offline" role="status" hidden><strong>后端已断开</strong><span>视频、检测与实时分析已暂停。下方保留的是历史记录，等待后端重新启动。</span></div>
+
+  <div class="alert-bar" id="alertBar" hidden>
+    <span class="alert-icon" aria-hidden="true">!</span>
+    <span class="alert-text" id="alertText"></span>
+    <button class="alert-close" id="alertClose" type="button" aria-label="关闭">×</button>
+  </div>
+
+  <section class="alert-panel" id="alertPanel" hidden>
+    <div class="alert-panel-head">
+      <strong>告警记录</strong>
+      <button class="alert-close" id="alertPanelClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <ul class="alert-list" id="alertList"></ul>
+  </section>
+
+  <dialog id="workstationEditor" class="workstation-editor" aria-labelledby="postEditorTitle">
+    <header class="post-editor-head"><div><span class="view-eyebrow">WORKSTATION &amp; DUTY</span><h2 id="postEditorTitle">岗位区域与班次</h2></div><div class="post-head-controls"><label>摄像头 <select id="postCamera" aria-label="编辑摄像头"></select></label><button type="button" id="postCancel" aria-label="关闭岗位编辑">×</button></div></header>
+    <div class="post-editor-content"><div class="post-drawing-area"><div class="post-drawing-tools"><button type="button" id="postAdd" class="console-button">＋ 新增岗位</button><button type="button" id="postCapture" class="console-button">刷新参考帧</button><label class="console-button post-file-button">选择参考图<input id="postFile" type="file" accept="image/*" /></label><span id="postCount">0 / 64</span></div><p class="post-hint" id="postHint">选择岗位可拖动区域，拖动角点调整大小；新增时在空白处拖出矩形。</p><div class="post-canvas" id="postCanvas"><img id="postReference" alt="岗位编辑参考画面" hidden /><span id="postNoFrame">暂无参考帧，可选择本地图片辅助编辑</span><svg id="postShapes" viewBox="0 0 1000 562.5" tabindex="0" role="img" aria-label="岗位区域编辑画布"></svg></div><div class="post-reference-meta"><span id="postFrameTime">参考图仅用于定位区域，不作为告警证据</span><span>方向键微调 · Shift 加速</span></div><div class="post-list-head"><strong>岗位列表</strong><span>保存前均为草稿</span></div><div id="postList" class="post-list"></div><p class="post-empty-hint" id="postEmptyHint" hidden>没有配置岗位。保存空列表后，此镜头不再触发岗位离岗/睡岗告警。</p></div>
+    <aside class="post-properties"><div id="postNoSelection" class="post-no-selection">选择或新增一个岗位，设置编号和班次。</div><div id="postForm" hidden><div class="post-property-heading"><h3>岗位属性</h3><button type="button" id="postDelete" class="post-danger">删除岗位</button></div><div class="post-field-row"><label>编号<input id="postId" type="number" min="1" max="9999" /></label><label>名称<input id="postName" type="text" maxlength="20" /></label></div><label class="post-check"><input id="postEnabled" type="checkbox" />启用此岗位</label><div class="post-coordinates"><label>X %<input id="postX" type="number" min="0" max="99" step="0.1" /></label><label>Y %<input id="postY" type="number" min="0" max="99" step="0.1" /></label><label>宽 %<input id="postW" type="number" min="1" max="100" step="0.1" /></label><label>高 %<input id="postH" type="number" min="1" max="100" step="0.1" /></label></div><label class="post-pause-label">临时暂停<select id="postPause"><option value="keep">保持当前状态</option><option value="0">取消暂停</option><option value="30">暂停 30 分钟</option><option value="60">暂停 1 小时</option><option value="120">暂停 2 小时</option></select></label><p id="postPauseState" class="post-small-note"></p><div class="post-schedule-heading"><label class="post-check"><input id="postScheduled" type="checkbox" />按班次监测</label><button type="button" id="postCopySchedule" class="text-action">复制到全部岗位</button></div><p class="post-small-note">关闭排班即全天监测。工作日按班次开始日计算，支持跨夜。</p><div id="postScheduleFields" hidden><label class="post-zone-label">时区<select id="postZone"><option value="Asia/Shanghai">上海 · UTC+8</option><option value="UTC">UTC</option></select></label><div id="postShifts"></div><button type="button" id="postAddShift" class="console-button">＋ 添加班次</button></div><div class="post-preview"><strong>排班试算</strong><label>试算时间（所选时区）<input id="postPreviewTime" type="datetime-local" /></label><button type="button" id="postPreview" class="console-button">预览岗位状态</button><p id="postPreviewResult">未试算</p></div></div></aside></div>
+    <footer class="post-editor-foot"><div><p id="postSaveStatus" role="status">正在读取岗位配置…</p><small>保存前自动备份 · 保存后立即生效 · 未修改岗位计时保持</small></div><div><button id="postReload" class="console-button" type="button">重新载入</button><button id="postSave" class="console-button primary" type="button" disabled>保存并应用</button></div></footer>
+  </dialog>
+  <dialog id="alertReview" class="alert-review" aria-labelledby="alertReviewTitle">
+    <header>
+      <h2 id="alertReviewTitle">告警复核</h2>
+      <button id="alertReviewClose" class="alert-close" type="button" aria-label="关闭">×</button>
+    </header>
+    <div id="alertReviewEvidence"></div>
+    <form id="alertReviewForm" hidden>
+      <label>复核结论
+        <select name="decision" required>
+          <option value="">请选择</option>
+          <option value="confirmed">确认告警</option>
+          <option value="dismissed">驳回告警</option>
+          <option value="insufficient">证据不足</option>
+        </select>
+      </label>
+      <label>原因分类（用于误报分析）<select name="reason"><option value="">未分类</option><option value="occlusion">遮挡／画面不清</option><option value="roi">岗位区域不准确</option><option value="normal_work">正常伏案／工作动作</option><option value="schedule">排班或休息不符</option><option value="stream">视频源异常</option><option value="other">其他</option></select></label>
+      <label>备注 <textarea name="note" rows="2" maxlength="500"></textarea></label>
+      <label>复核密钥 <input type="password" name="token" required autocomplete="off"></label>
+      <button class="alert-toggle" type="submit">提交结论</button>
+    </form>
+    <p id="alertReviewFeedback" role="status"></p>
+  </dialog>
+
+  <section id="monitorView" class="monitor-view" role="tabpanel" aria-labelledby="tab-monitor">
+    <div class="view-heading"><div><span class="view-eyebrow">LIVE MONITOR</span><h2>全域实时监控<span class="section-tag">LIVE</span></h2><p>视频感知与智能协作，汇聚在一个视野。</p></div>
+      <div class="monitor-controls">
+        <label class="overlay-style-label">叠加显示<select id="overlayStyle" aria-label="检测叠加样式"><option value="original">原始</option><option value="clean">简洁</option><option value="alerts">仅异常</option><option value="detail">详细</option></select></label>
+        <button class="overlay-toggle active" id="detectionToggle" type="button" aria-pressed="true">隐藏标记</button>
+        <button class="overlay-toggle active" id="keypointsToggle" type="button" aria-pressed="true">关节点 开</button>
+        <div class="seg" id="layout-switch" aria-label="画面布局"><button data-layout="1" type="button" aria-pressed="false">单列</button><button data-layout="2" type="button" aria-pressed="false">双列</button><button data-layout="auto" type="button" class="active" aria-pressed="true">自动</button></div>
+        <button class="twin-toggle" id="workstationEditorOpen" type="button">岗位排班</button>
+        <button class="twin-toggle" id="twinToggle" type="button">3D 视图</button>
+      </div>
+    </div>
+    <div class="monitor-context"><span id="overlayHint">原始样式 · 完整人员框、彩色骨架与岗位标记</span><div class="overlay-legend"><span><i class="legend-person"></i>人员</span><span><i class="legend-alarm"></i>异常候选</span><span class="detail-only"><i class="legend-region"></i>岗位区域</span></div></div>
+  <section class="twin" id="twin" hidden>
+    <div class="twin-head">
+      <span class="twin-title">3D 立体建模视图</span>
+      <div class="twin-cams" id="twinCams"></div>
+      <button class="alert-close" id="twinClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="twin-stage" id="twinStage">
+      <canvas id="twinCanvas"></canvas>
+    </div>
+    <div class="twin-info" id="twinInfo">等待检测数据…</div>
+  </section>
+
+  <div class="monitor-layout"><div class="video-wall"><main class="grid" id="grid" style="--cols: 3" aria-label="摄像头画面"></main>
+
+    </div><aside class="operations-rail"><div class="panel-heading"><h3>Agent 协作中枢</h3><span class="rail-status" id="opsLiveStatus">检查中</span></div><div class="orchestration-map" aria-label="协作架构"><div class="orchestration-core">◈<span>LangGraph</span></div><div class="orchestration-links"><span>A2A 任务协作</span><span>MCP 工具调用</span></div></div><div id="opsServices" class="ops-services"></div><div class="panel-heading recent-heading"><h3>最近事件</h3><button type="button" data-open-workspace="evidence">全部 ↗</button></div><div id="opsRecent"></div><div class="ops-rail-foot"><i></i><span>感知 · 研判 · 行动 · 复核</span></div></aside></div>
+    <div class="monitor-footer"><span>双击画面全屏 · Esc 退出</span><details class="view-help"><summary>画面操作说明</summary><p>原始：完整人员框、彩色骨架、分数与岗位标记。简洁：人员角框和少量编号，异常优先。仅异常：只显示异常人员与岗位。详细：显示骨架、置信度和岗位区域。“关节点”开关控制原始、详细模式中的骨架和关节点，刷新后保留选择。框选岗位时可直接拖动区域，检测和告警始终按后端配置运行。</p></details></div>
+  </section>
+
+  <section class="agent-flow" id="agentView" role="tabpanel" aria-labelledby="tab-agent" hidden>
+    <header class="agent-flow-head">
+      <div class="agent-flow-heading">
+        <span class="agent-workspace-mark" aria-hidden="true">A</span>
+        <div><span class="agent-flow-eyebrow">AGENT WORKSPACE</span><h2 id="agentFlowTitle">事件研判</h2></div>
+        <span id="agentFlowConnection" class="agent-connection" role="status">连接中</span>
+      </div>
+      <div class="agent-flow-tools">
+        <label class="agent-camera-filter">摄像头 <select id="agentFlowCamera"><option value="">全部摄像头</option></select></label>
+        <button id="agentRequestsToggle" type="button" aria-expanded="false">重训请求</button>
+        <button id="agentFlowPause" type="button" aria-pressed="false">暂停更新</button>
+        <button id="agentFlowCollapse" type="button" aria-expanded="true">收起</button>
+      </div>
+    </header>
+    <div id="agentFlowBody">
+      <div class="agent-overview">
+        <p>选择事件，查看研判结论、证据与处理进度。</p>
+        <div id="agentFlowStats" class="agent-flow-stats" aria-label="已加载事件统计"></div>
+      </div>
+      <nav class="agent-flow-stages" aria-label="当前事件阶段筛选" id="agentFlowStages"></nav>
+      <div class="agent-workspace">
+        <aside class="agent-event-queue" aria-label="最近处理事件">
+          <div class="agent-section-heading"><h3>事件队列 <span id="agentEventCount">0</span></h3><button id="agentFollowLatest" type="button" aria-pressed="true">跟随最新</button></div>
+          <div id="agentEventList" class="agent-event-list"></div>
+        </aside>
+        <div class="agent-event-detail">
+          <div class="agent-section-heading">
+            <h3 id="agentDetailTitle">执行轨迹</h3>
+            <div class="agent-detail-tools"><button id="agentStageReset" type="button" hidden>全部阶段</button><button id="agentOpenReview" class="agent-primary-action" type="button" hidden>证据与复核 ↗</button></div>
+          </div>
+          <div id="agentEventSummary" class="agent-event-summary" hidden></div>
+          <div id="agentPerception" class="agent-perception" hidden></div>
+          <p class="agent-flow-empty" id="agentFlowEmpty">等待检测事件接入，协作过程将在这里实时呈现。</p>
+          <ol class="agent-flow-list" id="agentFlowList" aria-label="当前事件执行轨迹，最新记录在前"></ol>
+        </div>
+      </div>
+      <div class="agent-requests" id="agentRequests" hidden>
+        <div class="agent-section-heading"><h3>重训请求</h3><span>完成标注与独立验证后进入训练</span></div>
+        <ul id="agentRequestsList"></ul>
+      </div>
+      <div class="agent-workspace-foot"><span>自动研判 · 工具协作 · 人工复核</span><span id="agentFlowUpdated">等待同步</span></div>
+    </div>
+  </section>
+
+  <section class="reid-panel" id="reidView" role="tabpanel" aria-labelledby="tab-reid" hidden>
+    <header class="reid-header">
+      <div class="reid-brand"><span class="reid-emblem" aria-hidden="true">↗</span><div><span class="reid-eyebrow">CROSS-CAMERA REID</span><h2 id="reidTitle">跨镜人员追踪</h2></div><span id="reidStatus" role="status">正在连接</span></div>
+      <div class="reid-controls"><label>摄像头 <select id="reidCamera"><option value="">全部摄像头</option></select></label><button id="reidCrossOnly" type="button" aria-pressed="false">仅跨镜候选</button><button id="reidCollapse" type="button" aria-expanded="true">收起</button></div>
+    </header>
+    <div id="reidBody">
+      <div class="reid-overview"><p>以匿名 ID 连接不同镜头中的外观候选，查看目标的出现顺序。</p><div id="reidStats"></div></div>
+      <div class="reid-workspace">
+        <aside class="reid-gallery"><div class="reid-section-title"><h3>匿名目标</h3><span>点击查看轨迹</span></div><div id="reidIdentities"></div></aside>
+        <div class="reid-detail"><div class="reid-section-title"><h3 id="reidDetailTitle">跨镜出现记录</h3><span id="reidDetailState"></span></div><div id="reidDetail"></div></div>
+      </div>
+      <div class="reid-foot"><span id="reidModel">外观特征模型</span><span>候选关联需核验 · 相似度不是身份确认概率</span></div>
+    </div>
+  </section>
+
+  <section id="evidenceView" class="evidence-view" role="tabpanel" aria-labelledby="tab-evidence" hidden>
+    <header class="console-heading"><div><span class="view-eyebrow">EVIDENCE ARCHIVE</span><h2>回放与证据中心</h2><p>沿着事件记录，还原发生现场。</p></div><span id="evidenceScope" class="scope-label">最近 200 条事件 · 与 Agent 队列同步</span></header>
+    <div class="archive-toolbar"><label class="archive-search"><span aria-hidden="true">⌕</span><input id="evidenceSearch" type="search" placeholder="搜索摄像头、事件编号" aria-label="搜索证据" /></label><select id="evidenceKind" aria-label="事件类型"><option value="">全部事件类型</option><option value="leave">离岗候选</option><option value="sleep">睡岗候选</option></select><select id="evidenceWorkflow" aria-label="复核状态"><option value="">全部复核状态</option><option value="waiting_review">待人工复核</option><option value="reviewed">已归档</option></select><select id="evidenceAvailability" aria-label="影像可用性" hidden><option value="available">有可用影像</option><option value="all">全部待办（含缺图）</option><option value="missing">仅影像缺失</option></select><span id="evidenceCount" class="scope-label">等待同步</span></div>
+    <nav id="reviewPagination" class="review-pagination" aria-label="全库待复核分页" hidden><span id="reviewPageState" role="status"></span><button type="button" id="reviewRefresh" class="console-button">刷新待办</button><button type="button" id="reviewPrevious" class="console-button">上一页</button><button type="button" id="reviewNext" class="console-button">下一页</button><small id="reviewMediaSummary"></small></nav>
+    <div class="evidence-workspace"><aside class="evidence-queue"><div class="panel-heading"><h3>事件索引</h3><span>按发生时间</span></div><div id="evidenceList"></div></aside><div class="evidence-focus"><div class="panel-heading"><h3 id="evidenceTitle">选择事件查看证据</h3><span id="evidenceState"></span></div><div id="evidenceMedia" class="evidence-media"></div><div id="evidenceDetails"></div></div></div>
+  </section>
+  <section id="learningView" class="learning-view" role="tabpanel" aria-labelledby="tab-learning" hidden>
+    <header class="console-heading"><div><span class="view-eyebrow">CONTINUOUS IMPROVEMENT</span><h2>样本回流与模型迭代</h2><p>让每一次人工复核，成为下一次优化的依据。</p></div><div class="annotation-header-actions"><button type="button" id="annotationExportOpen" class="console-button">导出已标注 ↓</button><button type="button" id="learningRefresh" class="console-button">刷新样本池 ↻</button></div></header>
+    <div class="learning-pipeline"><div class="pipeline-node"><b>01</b><strong>人工复核</strong><small>确认或驳回事件</small></div><span>→</span><div class="pipeline-node"><b>02</b><strong>证据回流</strong><small>关联截图与录像</small></div><span>→</span><div class="pipeline-node current"><b>03</b><strong>样本标注</strong><small>画框、行为与区间</small></div><span>→</span><div class="pipeline-node"><b>04</b><strong>训练与验证</strong><small>完成独立评估后部署</small></div></div>
+    <div class="learning-layout"><div class="sample-panel"><div class="panel-heading"><h3>重训候选样本池 <span id="learningCount">—</span></h3><span id="learningSync">等待同步</span></div><div id="learningList"></div></div><aside class="iteration-panel"><span class="view-eyebrow">QUALITY CONTROL</span><h3>迭代准入</h3><p>复核结果与事件证据关联保存，供后续标注和训练使用。</p><ol><li>人工确认或驳回</li><li>原始证据可用</li><li>目标与类别标注完成</li><li>独立数据验证通过</li></ol><div class="iteration-note"><span>当前工作阶段</span><strong>样本准备</strong><p>点击“开始标注”完成人员框和行为标记，可导出 YOLO 或 COCO。训练任务与模型发布尚未接入。</p></div></aside></div>
+  </section>
+  <section id="operationsView" role="tabpanel" aria-labelledby="tab-operations" hidden>
+    <header class="console-heading"><div><span class="view-eyebrow">OPERATIONS ASSURANCE</span><h2>运行巡检与值班摘要</h2><p>把视频、检测、证据和待办放在一起核对。</p></div><div class="ops-header-tools"><span id="operationsSync" class="scope-label">等待巡检</span><button type="button" class="console-button" id="operationsRefresh">立即巡检 ↻</button></div></header>
+    <div id="operationsOffline" class="ops-offline" role="status" hidden>后端已断开，以下是上次巡检快照。恢复连接后自动更新。</div>
+    <div class="assurance-kpis"><article><span>有效预览</span><strong id="assuranceStreams">—</strong><small>在线且帧未过期</small></article><article><span>检测更新</span><strong id="assuranceDetection">—</strong><small>启用的镜头中有新近结果</small></article><article><span>超时待复核</span><strong id="assuranceOverdue">—</strong><small id="assuranceSla">按事件发生时间计时</small></article><article><span>磁盘可用</span><strong id="assuranceStorage">—</strong><small id="assuranceStorageHint">证据写入容量检查</small></article></div>
+    <div class="assurance-layout"><div class="assurance-main"><section class="assurance-panel"><div class="panel-heading"><h3>镜头健康矩阵</h3><span>预览与检测分别判断</span></div><div class="health-table-wrap"><table class="health-table"><thead><tr><th>摄像头</th><th>预览</th><th>检测</th><th>检测源帧龄</th><th>运行建议</th></tr></thead><tbody id="cameraHealthRows"></tbody></table></div></section>
+    <section class="assurance-panel duty-report"><div class="panel-heading"><h3>值班日报</h3><div class="report-tools"><label>事件日期 <input type="date" id="dutyReportDay" /></label><button type="button" id="dutyReportLoad" class="text-action">查询</button><a id="dutyReportExport" class="console-button" href="#">导出 CSV ↓</a></div></div><div id="dutyReportSummary"></div><p class="report-scope">Asia/Shanghai · 按事件发生日统计，复核状态取查询时状态。候选数量不代表误报率或准确率。</p></section>
+    <section class="assurance-panel field-evaluation"><div class="panel-heading"><h3>现场评测基线</h3><a id="evaluationTemplate" class="console-button" href="#">下载标注模板 ↓</a></div><div class="field-tools"><p>模板按上方日期为每个岗位抽取 5 分钟。请核对原始录像并标注正常或异常；无录像时保留“未标注”。可增补异常时段，每个时段标注一次事件。</p><label>选择已标注 JSON 文件 <input id="evaluationFile" type="file" accept=".json,application/json"></label><button id="evaluationRun" type="button" class="console-button">计算评测</button><button id="evaluationDownload" type="button" class="console-button" disabled>下载报告 ↓</button><p id="evaluationStatus" role="status">尚未导入人工标注；没有数据时不显示准确率。</p><div id="evaluationResults"></div><p class="field-hint">unknown / unlabelled 不参与准确率；标注覆盖率不是监测在线率。无告警时段需要原始录像支持，事件截图不能代替完整抽查。</p></div></section>
+    <section class="assurance-panel"><div class="panel-heading"><h3>证据完整性巡检</h3><button id="evidenceAuditRun" type="button" class="text-action">检查引用与文件 ↻</button></div><div class="field-tools"><p id="evidenceAuditStatus" role="status">按需检查数据库引用的文件是否存在、是否为空；结果缓存 60 秒。</p><div id="evidenceAuditResults"></div><p class="field-hint">快速巡检不验证解码。管理员可运行深度巡检及停服备份；恢复演练使用临时目录，步骤见项目“现场评测与证据维护说明”。</p></div></section></div>
+    <aside class="assurance-side"><section class="assurance-panel"><div class="panel-heading"><h3>优先处理</h3><span id="operationsIssueCount">—</span></div><div id="operationsIssues"></div></section><section class="assurance-panel evidence-protection"><span class="view-eyebrow">EVIDENCE PROTECTION</span><h3>事件证据留存</h3><p>列表只保留最近记录用于展示，截图和录像不会因超过 200 条而删除。</p><div id="evidenceStorageFacts"></div><small>空间不足时暂停新增录像，优先保留事件记录。现有证据不会自动清理。</small></section></aside></div>
+  </section>
+  <dialog id="sampleAnnotationDialog" class="sample-annotation-dialog" aria-labelledby="annotationTitle">
+    <header class="annotation-heading"><div><h2 id="annotationTitle">样本标注</h2><p id="annotationMeta"></p></div><button id="annotationClose" type="button" class="console-button" aria-label="关闭标注">关闭 ×</button></header>
+    <p id="annotationMessage" class="annotation-message" role="status"></p>
+    <div class="annotation-layout"><section class="annotation-view"><div class="annotation-source-tools"><label>证据来源 <select id="annotationSource"><option value="snapshot">事件截图</option><option value="video_frame">录像帧</option></select></label><label>取帧秒数 <input id="annotationAt" type="number" value="0" min="0" step="0.1"></label><button id="annotationLoadFrame" class="console-button" type="button">载入画面</button></div>
+    <div class="annotation-canvas-wrap"><canvas id="annotationCanvas" width="960" height="540" tabindex="0" aria-label="标注画面：拖动画人员框，选择模式可移动和调整框"></canvas></div>
+    <div class="annotation-draw-tools"><label>操作 <select id="annotationTool"><option value="draw">画人员框</option><option value="select">选择 / 移动 / 缩放</option></select></label><button id="annotationUndo" class="console-button" type="button">撤销</button><button id="annotationDelete" class="console-button" type="button">删除选中框</button><button id="annotationClear" class="console-button" type="button">清空框</button></div>
+    <p class="annotation-hint">框住所有可见人员。虚线是事件发生时的岗位参考区域；人员框坐标对应整幅画面。选择模式下可拖动框和四角，Delete 删除，Ctrl / ⌘ + Z 撤销。</p>
+    <video id="annotationVideo" controls preload="metadata" aria-label="事件录像回放" hidden></video><button id="annotationUseTime" class="text-action" type="button" hidden>使用当前播放时刻取帧</button></section>
+    <aside class="annotation-fields"><label>当前画面 / 岗位状态 <select id="annotationScene"><option value="uncertain">无法判断</option><option value="normal_work">正常工作</option><option value="suspected_sleep">疑似睡岗</option><option value="post_empty">岗位无人</option></select></label><label class="annotation-checkbox"><input id="annotationEmpty" type="checkbox">确认整幅画面没有可见人员</label>
+    <label>选中人员的行为 <select id="annotationBehavior"><option value="uncertain">无法判断</option><option value="normal_work">正常工作</option><option value="suspected_sleep">疑似睡岗</option></select></label><div id="annotationBoxes" class="annotation-box-list"></div>
+    <fieldset id="annotationInterval"><legend>录像行为区间（可选，单位：秒）</legend><label><input id="annotationIntervalEnabled" type="checkbox">标记此段录像的行为区间</label><div><label>开始 <input id="annotationStart" type="number" min="0" step="0.1" value="0"></label><label>结束 <input id="annotationEnd" type="number" min="0" step="0.1" value="1"></label></div><small>仅标记当前录像实际覆盖的区间，不能代表完整异常持续时间。</small></fieldset>
+    <label>备注 / 排除原因 <textarea id="annotationNote" rows="3" maxlength="1000"></textarea></label><label>复核密钥 <input id="annotationToken" type="password" autocomplete="off" placeholder="与人工复核使用同一密钥"></label><div class="annotation-save-actions"><button id="annotationDraft" type="button" class="console-button">保存草稿</button><button id="annotationComplete" type="button" class="console-button primary">完成标注</button><button id="annotationExclude" type="button" class="text-action">排除此样本</button></div><p class="annotation-hint">无法判断的样本请保留草稿或填写原因后排除。完成标注不自动启动训练。</p></aside></div>
+  </dialog>
+  <dialog id="annotationExportDialog" class="annotation-export-dialog" aria-labelledby="annotationExportTitle"><h2 id="annotationExportTitle">导出已标注样本</h2><p>只导出人工完成标注且证据仍有效的样本。草稿和已排除样本不会导出；数据集需要另行划分训练、验证和测试集。</p><label>格式 <select id="annotationExportFormat"><option value="yolo">YOLO 人员框 + 行为 JSON</option><option value="coco">COCO 人员框 + 行为属性</option></select></label><label>复核密钥 <input id="annotationExportToken" type="password" autocomplete="off"></label><p id="annotationExportMessage" role="status"></p><div><button id="annotationExportRun" type="button" class="console-button primary">生成并下载 ZIP</button><button id="annotationExportClose" type="button" class="console-button">关闭</button></div></dialog>
+  <footer class="foot"><span><b>◈ 智域</b> VISION OPERATIONS</span><span>模型研判与外观关联均需结合证据核验</span></footer>
+
+  </div>
+  <script src="./vendor/three.min.js"></script>
+  <script src="./overlay.js?v=20261204-post-boxes"></script>
+  <script src="./workspace.js?v=20261201-ops"></script>
+  <script src="./evidence-media.js?v=20261202-fix"></script>
+  <script src="./app.js?v=20261204-post-boxes"></script>
+  <script src="./agent-flow.js?v=20261204-annotation"></script>
+  <script src="./reid.js?v=20261201-command"></script>
+  <script src="./command-center.js?v=20261204-annotation"></script>
+  <script src="./sample-annotation.js?v=20261204"></script>
+  <script src="./operations.js?v=20261204-baseline"></script>
+  <script src="./field-quality.js?v=20261204"></script>
+  <script src="./workstations.js?v=20261202-posts"></script>
+  <script src="./twin3d.js?v=20261119z2"></script>
+</body>
+</html>
