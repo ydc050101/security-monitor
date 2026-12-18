@@ -1,0 +1,37 @@
+{
+  "defaults": {
+    "fps": 8,
+    "width": 960,
+    "quality": 6,
+    "transport": "tcp",
+    "live_passthrough": false
+  },
+  "detection": {
+    "enabled": false,
+    "model": "yolov8n-pose.pt",
+    "person_enabled": false,
+    "seats_enabled": false,
+    "leave_seconds": 30,
+    "sleep_seconds": 30
+  },
+  "cameras": [
+    {
+      "id": "cam-01",
+      "name": "Demo camera",
+      "url": "demo://testsrc=size=960x540:rate=8",
+      "detection": {
+        "enabled": false
+      }
+    }
+  ],
+  "notify": {
+    "enabled": false,
+    "smtp_host": "smtp.example.com",
+    "smtp_port": 465,
+    "ssl": true,
+    "username": "",
+    "password": "",
+    "sender": "",
+    "recipients": []
+  }
+}

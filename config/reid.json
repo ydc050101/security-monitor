@@ -1,0 +1,12 @@
+{
+  "enabled": true,
+  "threshold": 0.86,
+  "margin": 0.06,
+  "confirmations": 3,
+  "sample_interval": 1.0,
+  "max_crops": 10,
+  "gallery_seconds": 900,
+  "min_transition_seconds": 2.0,
+  "retention_hours": 24,
+  "overlap_pairs": []
+}

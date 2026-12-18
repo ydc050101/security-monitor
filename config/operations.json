@@ -1,0 +1,9 @@
+{
+  "frame_stale_seconds": 8,
+  "detection_stale_seconds": 6,
+  "review_overdue_minutes": 30,
+  "storage_warning_gib": 5,
+  "storage_warning_percent": 10,
+  "video_reserve_gib": 2,
+  "snapshot_reserve_mib": 256
+}
