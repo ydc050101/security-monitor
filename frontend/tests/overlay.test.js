@@ -1,0 +1,32 @@
+'use strict';
+const assert = require('node:assert/strict');
+const {scene,draw} = require('../overlay.js');
+const person = (id,x=300,y=150,alarm=false) => ({track:id,global_id:`P-${String(id).padStart(6,'0')}`,box:[x,y,x+125,y+290],score:.91,sleeping:alarm,in_roi:true});
+const people = Array.from({length:18},(_,i)=>person(i+1,80+(i%6)*125,80+Math.floor(i/6)*110,i===17));
+const seats = Array.from({length:15},(_,i)=>({id:i+1,box:[.03+(i%5)*.18,.12+Math.floor(i/5)*.24,.17+(i%5)*.18,.3+Math.floor(i/5)*.24],state:i===14?'absent':'present',active:true,occupied:i!==14}));
+const detection = {enabled:true,width:1000,height:700,persons:people,seats};
+const clean = scene({detection,width:500,height:350,mode:'clean'});
+assert.equal(clean.boxes.filter(b=>b.kind==='person').length,18,'normal targets must remain visible');
+assert.equal(clean.boxes.filter(b=>b.kind==='seat').length,1,'only abnormal seats should clutter the default view');
+assert(clean.labels.some(l=>l.alarm),'anomaly labels receive priority over normal labels');
+assert(clean.labels.filter(l=>!l.alarm).length<=6);
+for (const [i,a] of clean.labels.entries()) {
+  assert(a.x>=0 && a.y>=0 && a.x+a.w<=500 && a.y+a.h<=350,'labels stay inside the displayed video');
+  for (const b of clean.labels.slice(i+1)) assert(!(a.x<b.x+b.w && a.x+a.w>b.x && a.y<b.y+b.h && a.y+a.h>b.y),'labels never overlap');
+}
+const alarms = scene({detection,width:500,height:350,mode:'alerts'});
+assert(alarms.boxes.every(b=>b.alarm));assert.equal(alarms.boxes.length,2);
+assert(scene({detection,width:500,height:350,mode:'detail'}).boxes.length>clean.boxes.length);
+assert(!scene({detection,width:500,height:350,mode:'off'}).boxes.length);
+assert(!scene({detection:{...detection,enabled:false},width:500,height:350}).boxes.length);
+assert.equal(scene({detection:{width:1000,height:700,persons:[person(1),person(1),{box:[NaN,1,2,3]},{box:[3,2,1,0]}]},width:500,height:350}).boxes.length,1,'invalid and repeated track geometry is not rendered twice');
+const calls=[];
+const ctx=new Proxy({measureText:s=>({width:s.length*6})},{get:(target,key)=>target[key]||((...args)=>calls.push([key,...args]))});
+const canvas={width:1920,height:1080,getBoundingClientRect:()=>({width:480,height:270})};
+draw({canvas,ctx,detection,mode:'off',roi:[.1,.1,.9,.9]});
+assert.deepEqual(calls.map(c=>c[0]),['clearRect'],'hidden overlays must also hide ROI outlines');
+calls.length=0;
+draw({canvas,ctx,detection,mode:'off',roiMode:true,roi:[.1,.1,.9,.9]});
+assert(calls.some(c=>c[0]==='strokeRect'),'ROI editing remains visible even when detection labels are hidden');
+assert(calls.some(c=>c[0]==='scale'&&c[1]===4),'screen-sized marks remain legible on a scaled high-resolution video');
+console.log('Dense overlay layout, alert priority, hidden/edit mode and display scaling checks passed');
