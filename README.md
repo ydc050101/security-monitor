@@ -22,6 +22,7 @@ Mask R-CNN 尚未接入此源码版本；现有检测使用 YOLO。训练与模�
 需要 Linux、Python 3.12 或合适的兼容环境，以及 FFmpeg/ffprobe。
 
 ```bash
+chmod +x monitorctl run.sh run-with-agent.sh stop.sh
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r backend/requirements.txt
